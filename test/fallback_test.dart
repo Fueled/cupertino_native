@@ -33,6 +33,13 @@ void main() {
     );
 
     expectNoPlatformViews();
+    // No color: the fallback keeps CupertinoSwitch's own default.
+    expect(
+      tester
+          .widget<CupertinoSwitch>(find.byType(CupertinoSwitch))
+          .activeTrackColor,
+      isNull,
+    );
     await tester.tap(find.byType(CupertinoSwitch));
     await tester.drag(find.byType(CupertinoSlider), const Offset(40, 0));
     expect(switched, isTrue);
@@ -96,6 +103,104 @@ void main() {
     await tester.tap(find.text('On'));
     await tester.tap(find.text('Off'));
     expect(presses, 1);
+  }, variant: android);
+
+  testWidgets('button fallback is labelled and activates', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var presses = 0;
+    await tester.pumpWidget(
+      app(
+        CNButton.icon(
+          icon: const CNSymbol('gear'),
+          semanticLabel: 'Settings',
+          onPressed: () => presses++,
+        ),
+      ),
+    );
+
+    tester.semantics.tap(find.semantics.byLabel('Settings'));
+    expect(presses, 1);
+    semantics.dispose();
+  }, variant: android);
+
+  testWidgets('popup menu fallbacks are labelled and open the menu', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    const items = [CNPopupMenuItem(label: 'One')];
+    await tester.pumpWidget(
+      app(
+        Column(
+          children: [
+            CNPopupMenuButton.icon(
+              buttonIcon: const CNSymbol('globe'),
+              items: items,
+              onSelected: (_) {},
+              semanticLabel: 'Switch site',
+            ),
+            CNPopupMenuButton(
+              items: items,
+              onSelected: (_) {},
+              semanticLabel: 'Child menu',
+              child: const Text('Open'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    for (final label in ['Switch site', 'Child menu']) {
+      tester.semantics.tap(find.semantics.byLabel(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoActionSheet), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+    }
+    semantics.dispose();
+  }, variant: android);
+
+  testWidgets('icon variants draw fallbackIcon, else an ellipsis', (
+    tester,
+  ) async {
+    const items = [CNPopupMenuItem(label: 'One')];
+    await tester.pumpWidget(
+      app(
+        Column(
+          children: [
+            CNButton.icon(
+              icon: const CNSymbol('gear'),
+              fallbackIcon: CupertinoIcons.settings,
+              onPressed: () {},
+            ),
+            CNPopupMenuButton.icon(
+              buttonIcon: const CNSymbol('globe'),
+              fallbackIcon: CupertinoIcons.globe,
+              items: items,
+              onSelected: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.byIcon(CupertinoIcons.settings), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.globe), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.ellipsis), findsNothing);
+
+    await tester.pumpWidget(
+      app(
+        Column(
+          children: [
+            CNButton.icon(icon: const CNSymbol('gear'), onPressed: () {}),
+            CNPopupMenuButton.icon(
+              buttonIcon: const CNSymbol('globe'),
+              items: items,
+              onSelected: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.byIcon(CupertinoIcons.ellipsis), findsNWidgets(2));
   }, variant: android);
 
   testWidgets('popup menu falls back to an action sheet', (tester) async {
