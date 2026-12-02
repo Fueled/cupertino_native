@@ -1,6 +1,7 @@
 /// Native iOS and macOS controls for Flutter, embedded as platform views.
 library;
 
+export 'components/alert.dart';
 export 'components/button.dart';
 export 'components/icon.dart';
 export 'components/popup_menu_button.dart';

@@ -13,6 +13,7 @@ void main() {
     'Popup Menu Button',
     'Button',
     'Tab Bar',
+    'Alert',
   ];
 
   testWidgets('home page lists every demo', (tester) async {

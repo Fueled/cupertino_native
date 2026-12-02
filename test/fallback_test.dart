@@ -246,4 +246,49 @@ void main() {
     await tester.tap(find.text('B'));
     expect(tapped, 1);
   }, variant: android);
+
+  testWidgets('alert falls back to CupertinoAlertDialog', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    final future = showCNAlert(
+      context,
+      title: 'Delete item?',
+      message: 'This can’t be undone.',
+      actions: const [
+        CNAlertAction(label: 'Cancel', value: false, isDefaultAction: true),
+        CNAlertAction(label: 'Delete', value: true, isDestructiveAction: true),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+    expect(find.text('Delete item?'), findsOneWidget);
+    expect(find.text('This can’t be undone.'), findsOneWidget);
+    CupertinoDialogAction action(String label) => tester.widget(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byType(CupertinoDialogAction),
+      ),
+    );
+    expect(action('Cancel').isDefaultAction, isTrue);
+    expect(action('Cancel').isDestructiveAction, isFalse);
+    expect(action('Delete').isDestructiveAction, isTrue);
+    expect(action('Delete').isDefaultAction, isFalse);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(await future, isTrue);
+    expect(find.byType(CupertinoAlertDialog), findsNothing);
+  }, variant: android);
 }
