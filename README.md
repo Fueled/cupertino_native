@@ -162,6 +162,24 @@ CNTabBar(
 )
 ```
 
+### Alert
+
+A native `UIAlertController` (iOS) or `NSAlert` sheet (macOS). It's a function rather
+than a widget, and replaces `showCupertinoDialog` + `CupertinoAlertDialog`. Other
+platforms get a `CupertinoAlertDialog`.
+
+```dart
+final delete = await showCNAlert<bool>(
+  context,
+  title: 'Delete item?',
+  message: 'This can’t be undone.',
+  actions: const [
+    CNAlertAction(label: 'Cancel', value: false),
+    CNAlertAction(label: 'Delete', value: true, isDestructiveAction: true),
+  ],
+);
+```
+
 ## What's left to do?
 So far, this is more of a proof of concept than a full package (although the included components do work). Future improvements include:
 
