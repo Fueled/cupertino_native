@@ -1,3 +1,7 @@
+## 0.4.0
+
+* Adds `showCNAlert` and `CNAlertAction` for native alerts: `UIAlertController` on iOS and an `NSAlert` sheet on macOS, following the app's light/dark theme. It returns the tapped action's value and replaces `showCupertinoDialog` + `CupertinoAlertDialog`; other platforms get a `CupertinoAlertDialog`.
+
 ## 0.3.0
 
 * CocoaPods is supported again alongside Swift Package Manager, for apps that have Swift Package Manager turned off.
