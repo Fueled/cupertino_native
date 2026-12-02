@@ -14,12 +14,31 @@ public class CupertinoNativePlugin: NSObject, FlutterPlugin {
     CupertinoTabBarNSView.self,
   ]
 
+  private let registrar: FlutterPluginRegistrar
+
+  private init(registrar: FlutterPluginRegistrar) {
+    self.registrar = registrar
+  }
+
   public static func register(with registrar: FlutterPluginRegistrar) {
     for viewClass in viewClasses {
       registrar.register(
         NativeViewFactory(viewClass, messenger: registrar.messenger),
         withId: viewClass.viewType
       )
+    }
+
+    // Plugin-wide calls that aren't tied to a platform view.
+    let channel = FlutterMethodChannel(name: "cupertino_native", binaryMessenger: registrar.messenger)
+    registrar.addMethodCallDelegate(CupertinoNativePlugin(registrar: registrar), channel: channel)
+  }
+
+  public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "showAlert":
+      AlertPresenter.show(ChannelArgs(call.arguments), in: registrar.view?.window, result: result)
+    default:
+      result(FlutterMethodNotImplemented)
     }
   }
 }

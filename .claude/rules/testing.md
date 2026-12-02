@@ -14,6 +14,7 @@ paths:
 | `test/native_view_state_test.dart` | Host behavior shared by every component: creation params, diffing, null-clearing, pushback of rejected changes, brightness, errors, disposal, controllers |
 | `test/components_test.dart` | Each component's channel contract: what it sends, how it reacts to native events |
 | `test/fallback_test.dart` | Flutter fallbacks on non-Apple platforms |
+| `test/alert_test.dart` | `showCNAlert`'s calls on the plugin-wide `cupertino_native` channel |
 | `test/params_test.dart` | Color resolution and `CNSymbol.encode` |
 | `example/test/widget_test.dart` | Every demo page opens (fallbacks) |
 | `example/integration_test/` | Every demo page creates its native views on a real simulator / macOS |

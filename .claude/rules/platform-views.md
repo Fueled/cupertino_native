@@ -129,6 +129,22 @@ final class CupertinoSwitchPlatformView: NativeView {
 - Never capture `self` strongly in closures that outlive a call. The base class
   holds the channel handler weakly and clears it in `deinit`.
 
+## Plugin-wide calls (not views)
+
+Modal, imperative features that aren't part of the layout (alerts) don't use a
+platform view. They go through the plugin-wide channel `cupertino_native`:
+
+- Dart: a top-level function (`showCNAlert`) that calls
+  `invokeMethod` and awaits the reply. Check `supportsNativeViews` first and
+  fall back to a Flutter widget elsewhere. Send every arg key, as with views.
+- Native: `CupertinoNativePlugin` is the channel's method-call delegate; its
+  `handle` switches on the method and hands off to a presenter in `Support/`
+  (`AlertPresenter`). Present from `registrar.viewController` (iOS, top-most
+  presented controller, waiting out any running transition) or
+  `registrar.view?.window` (macOS). Reply exactly once, from the user's action.
+- Tests: mock the channel in `test/<name>_test.dart`; fallback case in
+  `test/fallback_test.dart`. The parity rule below applies too.
+
 ## Parity — CRITICAL
 
 A change to a component's state methods or args is not done until it is
